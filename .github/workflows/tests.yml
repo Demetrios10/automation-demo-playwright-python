@@ -1,6 +1,9 @@
 name: Cadastro com Playwright
 on:
   workflow_dispatch:
+  schedule:
+    # Todo dia às 06:29 (horário de Brasília) = 09:29 UTC.
+    - cron: '29 9 * * *'
 permissions:
   contents: read
 jobs:
