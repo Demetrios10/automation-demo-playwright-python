@@ -10,7 +10,7 @@ from data.registration import Registration
 
 def test_formulario_disponivel(registration_page):
     expect(registration_page.first_name).to_be_visible()
-    expect(registration_page.page.locator("#submitbtn")).to_be_visible()
+    expect(registration_page.submit_button).to_be_visible()
 
 
 def test_dados_pessoais(registration_page, evidence):
@@ -21,26 +21,25 @@ def test_dados_pessoais(registration_page, evidence):
     expect(registration_page.address).to_have_value(data.address)
     expect(registration_page.email).to_have_value(data.email)
     expect(registration_page.phone).to_have_value(data.phone)
-    expect(registration_page.form.locator('input[value="Male"]')).to_be_checked()
+    expect(registration_page.gender_option(data.gender)).to_be_checked()
     evidence("dados-pessoais")
 
 
 @pytest.mark.parametrize("gender", ["Male", "FeMale"])
 def test_genero_exclusivo(registration_page, gender):
-    form = registration_page.form
-    form.locator(f'input[type="radio"][value="{gender}"]').check()
-    expect(form.locator('input[type="radio"]:checked')).to_have_count(1)
-    expect(form.locator(f'input[value="{gender}"]')).to_be_checked()
+    registration_page.gender_option(gender).check()
+    expect(registration_page.selected_gender).to_have_count(1)
+    expect(registration_page.gender_option(gender)).to_be_checked()
 
 
 def test_hobbies_multiplos_e_desmarcacao(registration_page):
     registration_page.set_hobbies(("Movies", "Hockey"))
-    expect(registration_page.page.locator("#checkbox2")).to_be_checked()
-    expect(registration_page.page.locator("#checkbox3")).to_be_checked()
+    expect(registration_page.hobby_option("Movies")).to_be_checked()
+    expect(registration_page.hobby_option("Hockey")).to_be_checked()
     registration_page.set_hobbies(("Cricket",))
-    expect(registration_page.page.locator("#checkbox1")).to_be_checked()
-    expect(registration_page.page.locator("#checkbox2")).not_to_be_checked()
-    expect(registration_page.page.locator("#checkbox3")).not_to_be_checked()
+    expect(registration_page.hobby_option("Cricket")).to_be_checked()
+    expect(registration_page.hobby_option("Movies")).not_to_be_checked()
+    expect(registration_page.hobby_option("Hockey")).not_to_be_checked()
 
 
 @pytest.mark.parametrize("value", ["invalido", "qa@", "qa example.com"])
@@ -88,7 +87,7 @@ def test_upload_foto(registration_page, photo):
 
 def test_previa_da_foto(registration_page, photo):
     registration_page.upload_photo(photo)
-    expect(registration_page.page.locator("#imagetrgt")).to_have_attribute(
+    expect(registration_page.photo_preview).to_have_attribute(
         "src", re.compile(r"^data:image/png;base64,")
     )
 
@@ -102,19 +101,20 @@ def test_data_de_nascimento(registration_page):
 
 def test_pais_com_busca(registration_page):
     registration_page.select_secondary_country("India")
-    expect(registration_page.page.locator("#country")).to_have_value("India")
+    expect(registration_page.secondary_country).to_have_value("India")
 
 
 def test_idiomas_multiplos(registration_page):
     registration_page.select_languages(("English", "Portuguese"))
-    expect(registration_page.page.locator("#msdd")).to_contain_text("English")
-    expect(registration_page.page.locator("#msdd")).to_contain_text("Portuguese")
+    expect(registration_page.language_picker).to_contain_text("English")
+    expect(registration_page.language_picker).to_contain_text("Portuguese")
 
 
 def test_refresh_limpa_dados(registration_page):
     registration_page.fill_identity(Registration())
     registration_page.set_passwords("DemoQa123!", "DemoQa123!")
     registration_page.refresh()
+    expect(registration_page.first_name).to_have_value("")
     expect(registration_page.email).to_have_value("")
     expect(registration_page.password).to_have_value("")
 
