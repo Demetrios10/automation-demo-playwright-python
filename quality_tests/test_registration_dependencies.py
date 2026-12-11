@@ -69,5 +69,27 @@ class TestRegistrationDependencies(unittest.TestCase):
         )
 
 
+class TestRegistrationOptionIdentifiers(unittest.TestCase):
+    def test_precheck_usa_rotulos_para_pais_e_habilidade_e_valor_para_ano(self):
+        page = object.__new__(RegisterPage)
+        choices = (
+            ("country", "IN", "India"),
+            ("skill", "python3", "Python"),
+            ("year", "1995", "Ano de 1995"),
+        )
+        for attribute, value, label in choices:
+            select = Mock()
+            select.locator.return_value.evaluate_all.return_value = [
+                {"value": "", "label": "Selecione"},
+                {"value": value, "label": label},
+            ]
+            setattr(page, attribute, select)
+
+        self.assertEqual(
+            page.dependency_status(),
+            {"countries": ["India"], "skills": ["Python"], "years": ["1995"]},
+        )
+
+
 if __name__ == "__main__":
     unittest.main()

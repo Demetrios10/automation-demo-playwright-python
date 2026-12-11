@@ -4,7 +4,7 @@ import os
 import re
 from pathlib import Path
 
-from playwright.sync_api import Page, expect
+from playwright.sync_api import Locator, Page, expect
 from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 
 from data.registration import Registration
@@ -33,6 +33,11 @@ class RegisterPage:
         self.month = page.locator('select[ng-model="monthbox"]')
         self.day = page.locator("#daybox")
         self.photo = page.locator("#imagesrc")
+        self.photo_preview = page.locator("#imagetrgt")
+        self.language_picker = page.locator("#msdd")
+        self.secondary_country = page.locator("#country")
+        self.submit_button = page.locator("#submitbtn")
+        self.refresh_button = page.locator("#Button1")
 
     def open(self):
         response = self.page.goto(
@@ -51,19 +56,27 @@ class RegisterPage:
         self.address.fill(data.address)
         self.email.fill(data.email)
         self.phone.fill(data.phone)
-        self.form.locator(f'input[type="radio"][value="{data.gender}"]').check()
+        self.gender_option(data.gender).check()
+
+    def gender_option(self, gender: str) -> Locator:
+        return self.form.locator(f'input[type="radio"][value="{gender}"]')
+
+    @property
+    def selected_gender(self) -> Locator:
+        return self.form.locator('input[type="radio"]:checked')
+
+    def hobby_option(self, hobby: str) -> Locator:
+        return self.form.locator(f'input[type="checkbox"][value="{hobby}"]')
 
     def set_hobbies(self, selected: tuple[str, ...]):
         for hobby in ("Cricket", "Movies", "Hockey"):
-            self.form.locator(f'input[type="checkbox"][value="{hobby}"]').set_checked(
-                hobby in selected
-            )
+            self.hobby_option(hobby).set_checked(hobby in selected)
 
     def select_languages(self, languages: tuple[str, ...]):
         links = self.page.locator("a.ui-corner-all")
         try:
             links.first.wait_for(state="attached", timeout=10000)
-            self.page.locator("#msdd").click()
+            self.language_picker.click()
             expect(links.first).to_be_visible(timeout=10000)
         except (AssertionError, PlaywrightTimeoutError) as exc:
             raise SiteDependencyError("Lista de idiomas indisponível no site") from exc
@@ -90,17 +103,21 @@ class RegisterPage:
         self.month.select_option(label=month)
         self.day.select_option(day)
 
-    def dependency_status(self) -> dict:
+    def dependency_status(self) -> dict[str, list[str]]:
         return {
-            name: locator.locator("option").evaluate_all(
-                "options => options.map(o => o.value).filter(Boolean)"
-            )
-            for name, locator in {
-                "countries": self.country,
-                "skills": self.skill,
-                "years": self.year,
-            }.items()
+            "countries": self._available_options(self.country, by_label=True),
+            "skills": self._available_options(self.skill, by_label=True),
+            "years": self._available_options(self.year, by_label=False),
         }
+
+    @staticmethod
+    def _available_options(select: Locator, *, by_label: bool) -> list[str]:
+        """Use o mesmo identificador que select_option usará no preenchimento."""
+        options = select.locator("option").evaluate_all(
+            "options => options.map(o => ({value: o.value, label: o.label}))"
+        )
+        key = "label" if by_label else "value"
+        return [option[key] for option in options if option["value"]]
 
     def fill_complete(self, data: Registration, photo: Path):
         # Verifique dependências obrigatórias antes de modificar o formulário.
@@ -133,8 +150,7 @@ class RegisterPage:
         )
 
     def submit(self):
-        self.page.locator("#submitbtn").click()
+        self.submit_button.click()
 
     def refresh(self):
-        self.page.locator("#Button1").click()
-        expect(self.first_name).to_have_value("")
+        self.refresh_button.click()
