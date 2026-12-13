@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Registration demo (local fixture)</title>
+  <style>
+    body { font: 16px system-ui, sans-serif; max-width: 68em; margin: 2rem auto; padding: 0 1rem; }
+    form { display: grid; gap: 1rem; grid-template-columns: 1fr 1fr; }
+    fieldset { display: grid; gap: .6rem; align-content: start; }
+    img { width: 72px; height: 72px; object-fit: contain; }
+    [hidden] { display: none !important; }
+  </style>
+  <script defer src="registration.js"></script>
+</head>
+<body>
+  <main>
+    <h1>Register</h1>
+    <p>Independent test fixture. All data stays local and no account is created.</p>
+    <form id="basicBootstrapForm" action="WebTable.html">
+      <fieldset>
+        <legend>Personal details</legend>
+        <label>First name <input required placeholder="First Name" aria-label="First name"></label>
+        <label>Last name <input required placeholder="Last Name" aria-label="Last name"></label>
+        <label>Address <textarea></textarea></label>
+        <label>Email <input type="email" required></label>
+        <label>Phone <input type="tel" required pattern="[0-9]{10}"></label>
+        <span>Gender</span>
+        <label><input type="radio" name="gender" value="Male" required> Male</label>
+        <label><input type="radio" name="gender" value="FeMale"> Female</label>
+        <span>Hobbies</span>
+        <label><input type="checkbox" value="Cricket"> Cricket</label>
+        <label><input type="checkbox" value="Movies"> Movies</label>
+        <label><input type="checkbox" value="Hockey"> Hockey</label>
+      </fieldset>
+      <fieldset>
+        <legend>Options and password</legend>
+        <div>
+          <button id="msdd" type="button" aria-expanded="false">Choose languages</button>
+          <ul id="languages" hidden>
+            <li><a href="#" class="ui-corner-all">English</a></li>
+            <li><a href="#" class="ui-corner-all">Portuguese</a></li>
+            <li><a href="#" class="ui-corner-all">Spanish</a></li>
+          </ul>
+        </div>
+        <label>Skills
+          <select id="Skills"><option value="">Choose a skill</option><option value="py">Python</option></select>
+        </label>
+        <label>Country
+          <select id="countries" required><option value="">Choose a country</option><option value="IN">India</option><option value="BR">Brazil</option></select>
+        </label>
+        <div>
+          <button class="select2-selection" type="button" aria-expanded="false">Search a country</button>
+          <div id="country-search" hidden>
+            <label>Filter <input class="select2-search__field" type="search"></label>
+            <div aria-label="Countries" role="tree">
+              <button type="button" role="treeitem">India</button>
+              <button type="button" role="treeitem">Brazil</button>
+            </div>
+          </div>
+          <input id="country" type="hidden">
+        </div>
+        <label>Year
+          <select id="yearbox"><option value="">Year</option><option>1995</option><option>1996</option></select>
+        </label>
+        <label>Month
+          <select ng-model="monthbox"><option value="">Month</option><option>May</option><option>June</option></select>
+        </label>
+        <label>Day
+          <select id="daybox"><option value="">Day</option><option>15</option><option>16</option></select>
+        </label>
+        <label>Password <input id="firstpassword" type="password" required></label>
+        <label>Confirm password <input id="secondpassword" type="password" required></label>
+        <label>Photo <input id="imagesrc" type="file" accept="image/*"></label>
+        <img id="imagetrgt" alt="Photo preview" hidden>
+      </fieldset>
+      <button id="submitbtn" type="submit">Submit</button>
+      <button id="Button1" type="reset">Refresh</button>
+    </form>
+  </main>
+</body>
+</html>
