@@ -46,7 +46,7 @@ def browser_context_args(browser_context_args):
     return {**browser_context_args, "viewport": {"width": 1440, "height": 1100}}
 
 
-@pytest.fixture(autouse=True)
+@pytest.fixture
 def evidence(page, request):
     name = re.sub(r"[^a-zA-Z0-9_-]", "_", request.node.name)
     folder = request.config.evidence_root / name

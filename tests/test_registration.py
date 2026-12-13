@@ -7,6 +7,8 @@ from playwright.sync_api import expect
 
 from data.registration import Registration
 
+pytestmark = pytest.mark.usefixtures("evidence")
+
 
 def test_formulario_disponivel(registration_page):
     expect(registration_page.first_name).to_be_visible()
