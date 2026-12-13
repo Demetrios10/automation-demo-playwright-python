@@ -1,6 +1,6 @@
 # Cadastro Web · Python + Playwright
 
-Portfólio de automação do [Automation Demo Site](https://demo.automationtesting.in/Register.html), com **Page Object Model**, cenários independentes e evidências por teste.
+Portfólio de automação com **Page Object Model**, cenários independentes e evidências por teste. A mesma suíte roda contra um formulário local independente ou contra o [Automation Demo Site](https://demo.automationtesting.in/Register.html).
 
 ## O que é testado
 
@@ -11,7 +11,9 @@ Portfólio de automação do [Automation Demo Site](https://demo.automationtesti
 - Upload de foto fictícia e limpeza pelo botão Refresh.
 - Cadastro completo: dados, idiomas, habilidade, dois seletores de país, nascimento, senha, foto e envio.
 
-**Importante:** o cenário completo exige que as listas e o serviço do site funcionem. Uma lista obrigatória vazia causa falha explícita, com evidência. Os testes não inserem opções no HTML, não simulam cadastro aprovado e não confundem preenchimento com persistência. A navegação para WebTable é o critério do fluxo demonstrativo; não comprova persistência no servidor.
+**Alvo local (padrão):** exige Chromium e inicia um servidor HTTP de teste na própria máquina. O formulário tem opções nativas, validações e prévia real do arquivo. O envio chega a uma página de confirmação, mas não cria contas nem comprova persistência ou disponibilidade do site público.
+
+**Alvo externo:** registra falhas reais, sem preencher opções pelo teste, forçar navegação ou substituir a prévia. A suíte continua falhando se uma lista obrigatória vier vazia ou se a prévia de foto não funcionar.
 
 ## Executar no Windows / PowerShell
 
@@ -28,7 +30,13 @@ Para acompanhar no navegador:
 .\.venv\Scripts\python.exe -m pytest --headed --slowmo 150
 ```
 
-Só o cadastro completo:
+Para diagnosticar o site público explicitamente:
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest --registration-target external
+```
+
+Só o cadastro completo (alvo local):
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -m complete --headed
@@ -43,6 +51,7 @@ pages/register_page.py     Seletores e ações do formulário
 data/registration.py       Dados fictícios e e-mail único por execução
 data/avatar.png            Imagem sintética para upload
 tests/test_registration.py Cenários e expectativas
+tests/demo_site/           Formulário local independente, sem serviços externos
 conftest.py                Fixtures e coleta automática de evidências
 evidencias/                Resultados publicados e novas execuções
 docs/                     Plano de testes e limitações
@@ -52,11 +61,11 @@ O Page Object cuida da interface; os testes descrevem as verificações. Cada ce
 
 ## Evidências e resultado
 
-Cada execução gera `evidencias/execucoes/<data-hora>/<cenario>/`, com capturas PNG e `resultado.json` contendo o estado real: aprovado, falhou ou ignorado. A data usa o fuso de São Paulo. Novas execuções ficam fora do Git para evitar crescimento acidental do repositório.
+Cada execução gera `evidencias/execucoes/<data-hora>-<alvo>/<cenario>/`, com capturas PNG e `resultado.json` contendo o estado real: aprovado, falhou ou ignorado. A data usa o fuso de São Paulo. Novas execuções ficam fora do Git para evitar crescimento acidental do repositório.
 
 Veja o [resultado da validação inicial](docs/RESULTADOS.md) e o [plano de testes](docs/PLANO-DE-TESTES.md).
 
-O fluxo do GitHub Actions é manual, para evitar acessos recorrentes desnecessários ao site público. Os resultados e capturas são anexados à execução mesmo quando há falhas.
+No GitHub Actions, **Cadastro — regressão local** roda em pull requests, na `main` e sob demanda. **Cadastro — diagnóstico externo** é separado: roda às 06h29 de Brasília e sob demanda, publica seus próprios artefatos e fica vermelho se o site falhar, sem depender do resultado da regressão local.
 
 ## Revisão e manutenção
 

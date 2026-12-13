@@ -124,7 +124,7 @@ def test_cadastro_completo(registration_page, photo, evidence):
     data = Registration()
     registration_page.fill_complete(data, photo)
     expect(registration_page.email).to_have_value(data.email)
-    expect(registration_page.country).to_have_value(data.country)
+    expect(registration_page.selected_native_country).to_have_text(data.country)
     assert registration_page.invalid_fields() == []
     evidence("cadastro-preenchido")
     registration_page.submit()

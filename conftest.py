@@ -3,7 +3,10 @@
 import json
 import re
 from datetime import datetime
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from threading import Thread
 from zoneinfo import ZoneInfo
 
 import pytest
@@ -12,9 +15,23 @@ from playwright.sync_api import Error as PlaywrightError
 from pages.register_page import RegisterPage
 
 
+def pytest_addoption(parser):
+    parser.addoption(
+        "--registration-target",
+        choices=("local", "external"),
+        default="local",
+        help="Use o formulário local (padrão) ou a demonstração externa real.",
+    )
+
+
+def pytest_report_header(config):
+    return f"Alvo do formulário: {config.getoption('--registration-target')}"
+
+
 def pytest_configure(config):
     stamp = datetime.now(ZoneInfo("America/Sao_Paulo")).strftime("%Y%m%d-%H%M%S")
-    config.evidence_root = Path("evidencias/execucoes") / stamp
+    target = config.getoption("--registration-target")
+    config.evidence_root = Path("evidencias/execucoes") / f"{stamp}-{target}"
 
 
 @pytest.hookimpl(hookwrapper=True)
@@ -56,6 +73,7 @@ def evidence(page, request):
     selected = report or setup
     result = {
         "scenario": request.node.nodeid,
+        "target": request.config.getoption("--registration-target"),
         "outcome": selected.outcome if selected else "error",
         "url": page.url,
         "screenshots": steps,
@@ -67,9 +85,27 @@ def evidence(page, request):
     )
 
 
+@pytest.fixture(scope="session")
+def registration_url(pytestconfig):
+    if pytestconfig.getoption("--registration-target") == "external":
+        yield None
+        return
+
+    directory = Path(__file__).parent / "tests" / "demo_site"
+    handler = partial(SimpleHTTPRequestHandler, directory=str(directory))
+    with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
+        thread = Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            yield f"http://127.0.0.1:{server.server_port}/Register.html"
+        finally:
+            server.shutdown()
+            thread.join()
+
+
 @pytest.fixture
-def registration_page(page):
-    return RegisterPage(page).open()
+def registration_page(page, registration_url):
+    return RegisterPage(page).open(registration_url)
 
 
 @pytest.fixture

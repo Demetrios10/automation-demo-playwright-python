@@ -39,9 +39,13 @@ class RegisterPage:
         self.submit_button = page.locator("#submitbtn")
         self.refresh_button = page.locator("#Button1")
 
-    def open(self):
+    @property
+    def selected_native_country(self) -> Locator:
+        return self.country.locator("option:checked")
+
+    def open(self, url: str | None = None):
         response = self.page.goto(
-            os.getenv("REGISTER_URL", self.URL),
+            url if url is not None else os.getenv("REGISTER_URL", self.URL),
             wait_until="domcontentloaded",
             timeout=60000,
         )
