@@ -77,15 +77,20 @@ class RegisterPage:
             self.hobby_option(hobby).set_checked(hobby in selected)
 
     def select_languages(self, languages: tuple[str, ...]):
+        if not languages:
+            return
         links = self.page.locator("a.ui-corner-all")
-        try:
-            links.first.wait_for(state="attached", timeout=10000)
-            self.language_picker.click()
-            expect(links.first).to_be_visible(timeout=10000)
-        except (AssertionError, PlaywrightTimeoutError) as exc:
-            raise SiteDependencyError("Lista de idiomas indisponível no site") from exc
+        # Abre primeiro: alguns widgets só criam opções ao expandir.
+        self.language_picker.click()
         for language in languages:
-            links.filter(has_text=re.compile(f"^{re.escape(language)}$")).click()
+            option = links.filter(has_text=re.compile(f"^{re.escape(language)}$"))
+            try:
+                expect(option).to_be_visible(timeout=10000)
+            except (AssertionError, PlaywrightTimeoutError) as exc:
+                raise SiteDependencyError(
+                    f"Idioma {language!r} indisponível no site"
+                ) from exc
+            option.click()
         self.page.get_by_role("heading", name="Register", exact=True).click()
 
     def set_passwords(self, password: str, confirmation: str):

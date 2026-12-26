@@ -2,7 +2,7 @@
 
 import unittest
 from pathlib import Path
-from unittest.mock import Mock
+from unittest.mock import Mock, call, patch
 
 from data.registration import Registration
 from pages.register_page import RegisterPage, SiteDependencyError
@@ -89,6 +89,38 @@ class TestRegistrationOptionIdentifiers(unittest.TestCase):
             page.dependency_status(),
             {"countries": ["India"], "skills": ["Python"], "years": ["1995"]},
         )
+
+
+class TestLanguagePicker(unittest.TestCase):
+    @patch("pages.register_page.expect")
+    def test_abre_widget_antes_de_aguardar_opcoes(self, expect):
+        page = object.__new__(RegisterPage)
+        page.page = Mock()
+        page.language_picker = Mock()
+        events = Mock()
+        events.attach_mock(page.language_picker.click, "open")
+        events.attach_mock(expect.return_value.to_be_visible, "wait")
+        options = page.page.locator.return_value
+        events.attach_mock(options.filter.return_value.click, "select")
+
+        page.select_languages(("English", "Portuguese"))
+
+        self.assertEqual(events.mock_calls, [
+            call.open(), call.wait(timeout=10000), call.select(),
+            call.wait(timeout=10000), call.select(),
+        ])
+
+    @patch("pages.register_page.expect")
+    def test_idioma_ausente_falha_sem_simular_selecao(self, expect):
+        page = object.__new__(RegisterPage)
+        page.page = Mock()
+        page.language_picker = Mock()
+        expect.return_value.to_be_visible.side_effect = AssertionError("ausente")
+
+        with self.assertRaisesRegex(SiteDependencyError, "Portuguese"):
+            page.select_languages(("Portuguese",))
+
+        page.page.locator.return_value.filter.return_value.click.assert_not_called()
 
 
 if __name__ == "__main__":
