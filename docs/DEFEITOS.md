@@ -32,3 +32,10 @@ Estas observações se referem à execução histórica documentada em [RESULTAD
 - [Regressão local](https://github.com/Demetrios10/automation-demo-playwright-python/actions/runs/49118794677): 22 testes de navegador aprovados. Este resultado comprova a execução em ambiente controlado, não a disponibilidade da demonstração pública.
 
 As falhas externas foram mantidas como evidência, sem flexibilizar os asserts nem alterar o site de terceiros. A correção depende do mantenedor da demonstração pública.
+
+
+## CAD-003 · Lista de idiomas intermitente
+
+- [Diagnóstico externo de 26/12](https://github.com/Demetrios10/automation-demo-playwright-python/actions/runs/51970546567): 19 casos aprovados e 3 falhas, incluindo CAD-001, CAD-002 e a ausência da lista de idiomas no tempo de espera.
+- O Page Object foi ajustado para abrir o componente antes de esperar pela opção solicitada, inclusive quando a lista é criada sob demanda. Uma opção realmente indisponível continua gerando erro; a seleção não é simulada.
+- A prévia de foto e o campo Country continuam com as expectativas originais. Não são falhas que possam ser corrigidas modificando uma página de terceiros dentro da automação.
