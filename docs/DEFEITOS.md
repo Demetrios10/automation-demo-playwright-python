@@ -24,3 +24,11 @@ Observado: o campo recebe um arquivo, mas `#imagetrgt` continua apontando para `
 Impacto: falha na prévia da foto. A seleção do arquivo é verificada por um teste separado e pode passar enquanto a prévia falha.
 
 Estas observações se referem à execução histórica documentada em [RESULTADOS.md](RESULTADOS.md). Uma correção no site deve ser verificada por nova execução, sem alterar as expectativas para produzir aprovação artificial.
+
+## Revalidação de 25–26/12/2026
+
+- [Diagnóstico externo de 25/12](https://github.com/Demetrios10/automation-demo-playwright-python/actions/runs/51816480100): 20 testes aprovados e 2 falhas, reproduzindo CAD-001 e CAD-002. A seleção do arquivo passou, mas a origem da prévia permaneceu `original.png` durante as esperas; não houve atualização para o conteúdo da foto.
+- Na revisão de 26/12, o seletor obrigatório `#countries` permaneceu apenas com o placeholder vazio após a página externa carregar; outras listas do formulário estavam preenchidas.
+- [Regressão local](https://github.com/Demetrios10/automation-demo-playwright-python/actions/runs/49118794677): 22 testes de navegador aprovados. Este resultado comprova a execução em ambiente controlado, não a disponibilidade da demonstração pública.
+
+As falhas externas foram mantidas como evidência, sem flexibilizar os asserts nem alterar o site de terceiros. A correção depende do mantenedor da demonstração pública.
