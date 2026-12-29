@@ -128,9 +128,8 @@ class RegisterPage:
         key = "label" if by_label else "value"
         return [option[key] for option in options if option["value"]]
 
-    def fill_complete(self, data: Registration, photo: Path):
-        # Verifique dependências obrigatórias antes de modificar o formulário.
-        # O site pode apresentar uma lista Country vazia, que impede o envio.
+    def _validate_dependencies(self, data: Registration) -> None:
+        """Valida as opções obrigatórias antes de alterar o formulário."""
         dependencies = self.dependency_status()
         for name, value in (
             ("countries", data.country),
@@ -142,6 +141,8 @@ class RegisterPage:
                     f"Opção {value!r} indisponível em {name}: {dependencies[name]}"
                 )
 
+    def fill_complete(self, data: Registration, photo: Path) -> None:
+        self._validate_dependencies(data)
         self.fill_identity(data)
         self.set_hobbies(data.hobbies)
         self.set_birth_date(data.year, data.month, data.day)
